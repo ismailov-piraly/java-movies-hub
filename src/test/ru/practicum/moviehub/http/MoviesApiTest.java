@@ -54,7 +54,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(200, response.statusCode());
+        assertEquals(HttpStatus.OK, response.statusCode());
         assertEquals("[]", response.body());
         assertTrue(response.headers()
                 .firstValue("Content-Type")
@@ -75,7 +75,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(200, response.statusCode());
+        assertEquals(HttpStatus.OK, response.statusCode());
 
         Movie[] movies = gson.fromJson(response.body(), Movie[].class);
 
@@ -87,12 +87,7 @@ public class MoviesApiTest {
     @Test
     void postMovie_whenValid_returnsCreatedMovie() throws Exception {
 
-        String json = """
-                {
-                    "title":"Avatar",
-                    "year":2009
-                }
-                """;
+        String json = "{\"title\":\"Avatar\",\"year\":2009}";
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:8080/movies"))
@@ -103,7 +98,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(201, response.statusCode());
+        assertEquals(HttpStatus.CREATED, response.statusCode());
 
         Movie movie = gson.fromJson(response.body(), Movie.class);
 
@@ -117,12 +112,7 @@ public class MoviesApiTest {
     @Test
     void postMovie_whenTitleEmpty_returns422() throws Exception {
 
-        String json = """
-                {
-                    "title":"",
-                    "year":2009
-                }
-                """;
+        String json = "{\"title\":\"\",\"year\":2009}";
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:8080/movies"))
@@ -133,7 +123,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(422, response.statusCode());
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.statusCode());
 
         assertTrue(response.body().contains("Ошибка валидации"));
         assertTrue(response.body().contains("название"));
@@ -144,12 +134,7 @@ public class MoviesApiTest {
 
         String title = "A".repeat(101);
 
-        String json = String.format("""
-                {
-                    "title":"%s",
-                    "year":2009
-                }
-                """, title);
+        String json = String.format("{\"title\":\"%s\",\"year\":2009}", title);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:8080/movies"))
@@ -160,18 +145,13 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(422, response.statusCode());
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.statusCode());
     }
 
     @Test
     void postMovie_whenYearInvalid_returns422() throws Exception {
 
-        String json = """
-                {
-                    "title":"Avatar",
-                    "year":1500
-                }
-                """;
+        String json = "{\"title\":\"Avatar\",\"year\":1500}";
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:8080/movies"))
@@ -182,18 +162,14 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(422, response.statusCode());
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.statusCode());
     }
 
     @Test
     void postMovie_whenWrongContentType_returns415() throws Exception {
 
-        String json = """
-                {
-                    "title":"Avatar",
-                    "year":2009
-                }
-                """;
+        String json = "{\"title\":\"Avatar\",\"year\":1500}";
+        ;
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:8080/movies"))
@@ -204,17 +180,13 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(415, response.statusCode());
+        assertEquals(HttpStatus.UNSUPPORTED_MEDIA_TYPE, response.statusCode());
     }
 
     @Test
     void postMovie_whenInvalidJson_returns422() throws Exception {
 
-        String json = """
-                {
-                    "title":"Avatar",
-                    "year":
-                """;
+        String json = "{\"title\":\"Avatar\",\"year\":}";
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:8080/movies"))
@@ -225,7 +197,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(422, response.statusCode());
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.statusCode());
     }
 
     @Test
@@ -241,7 +213,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(200, response.statusCode());
+        assertEquals(HttpStatus.OK, response.statusCode());
 
         Movie movie = gson.fromJson(response.body(), Movie.class);
 
@@ -261,7 +233,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(404, response.statusCode());
+        assertEquals(HttpStatus.NOT_FOUND, response.statusCode());
         assertTrue(response.body().contains("Фильм не найден"));
     }
 
@@ -276,7 +248,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(400, response.statusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, response.statusCode());
         assertTrue(response.body().contains("Некорректный ID"));
     }
 
@@ -293,7 +265,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(204, response.statusCode());
+        assertEquals(HttpStatus.NO_CONTENT, response.statusCode());
         assertNull(store.getById(movie.getId()));
     }
 
@@ -308,7 +280,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(404, response.statusCode());
+        assertEquals(HttpStatus.NOT_FOUND, response.statusCode());
     }
 
     @Test
@@ -322,7 +294,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(400, response.statusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, response.statusCode());
     }
 
     @Test
@@ -340,7 +312,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(200, response.statusCode());
+        assertEquals(HttpStatus.OK, response.statusCode());
 
         Movie[] movies = gson.fromJson(response.body(), Movie[].class);
 
@@ -361,7 +333,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(200, response.statusCode());
+        assertEquals(HttpStatus.OK, response.statusCode());
         assertEquals("[]", response.body());
     }
 
@@ -376,7 +348,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(400, response.statusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, response.statusCode());
         assertTrue(response.body().contains("year"));
     }
 
@@ -391,7 +363,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(405, response.statusCode());
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, response.statusCode());
     }
 
     @Test
@@ -405,7 +377,7 @@ public class MoviesApiTest {
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(405, response.statusCode());
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, response.statusCode());
     }
 
     @Test

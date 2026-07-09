@@ -37,4 +37,5 @@ public class MoviesServer {
     public MoviesStore getStore() {
         return store;
     }
+
 }

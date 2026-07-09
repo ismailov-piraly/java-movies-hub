@@ -29,7 +29,7 @@ public class MovieHandler extends BaseHttpHandler {
                 break;
 
             default:
-                sendError(exchange, 405, "Method Not Allowed");
+                sendError(exchange, HttpStatus.METHOD_NOT_ALLOWED, "Method Not Allowed");
         }
     }
 
@@ -38,18 +38,18 @@ public class MovieHandler extends BaseHttpHandler {
         Integer id = extractId(exchange);
 
         if (id == null) {
-            sendError(exchange, 400, "Некорректный ID");
+            sendError(exchange, HttpStatus.BAD_REQUEST, "Некорректный ID");
             return;
         }
 
         Movie movie = store.getById(id);
 
         if (movie == null) {
-            sendError(exchange, 404, "Фильм не найден");
+            sendError(exchange, HttpStatus.NOT_FOUND, "Фильм не найден");
             return;
         }
 
-        sendJson(exchange, 200, movie);
+        sendJson(exchange, HttpStatus.OK, movie);
     }
 
     private void handleDelete(HttpExchange exchange) throws IOException {
@@ -57,14 +57,14 @@ public class MovieHandler extends BaseHttpHandler {
         Integer id = extractId(exchange);
 
         if (id == null) {
-            sendError(exchange, 400, "Некорректный ID");
+            sendError(exchange, HttpStatus.BAD_REQUEST, "Некорректный ID");
             return;
         }
 
         boolean deleted = store.delete(id);
 
         if (!deleted) {
-            sendError(exchange, 404, "Фильм не найден");
+            sendError(exchange, HttpStatus.NOT_FOUND, "Фильм не найден");
             return;
         }
 
@@ -97,4 +97,5 @@ public class MovieHandler extends BaseHttpHandler {
             return null;
         }
     }
+
 }

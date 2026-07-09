@@ -34,7 +34,7 @@ public class MoviesHandler extends BaseHttpHandler {
                 break;
 
             default:
-                sendError(exchange, 405, "Method Not Allowed");
+                sendError(exchange, HttpStatus.METHOD_NOT_ALLOWED, "Method Not Allowed");
         }
     }
 
@@ -44,7 +44,7 @@ public class MoviesHandler extends BaseHttpHandler {
 
         // GET /movies
         if (query == null || query.isBlank()) {
-            sendJson(exchange, 200, store.getAll());
+            sendJson(exchange, HttpStatus.OK, store.getAll());
             return;
         }
 
@@ -62,16 +62,16 @@ public class MoviesHandler extends BaseHttpHandler {
         }
 
         if (yearValue == null) {
-            sendError(exchange, 400,
+            sendError(exchange, HttpStatus.BAD_REQUEST,
                     "Некорректный параметр запроса — 'year'");
             return;
         }
 
         try {
             int year = Integer.parseInt(yearValue);
-            sendJson(exchange, 200, store.getByYear(year));
+            sendJson(exchange, HttpStatus.OK, store.getByYear(year));
         } catch (NumberFormatException e) {
-            sendError(exchange, 400,
+            sendError(exchange, HttpStatus.BAD_REQUEST,
                     "Некорректный параметр запроса — 'year'");
         }
     }
@@ -84,7 +84,7 @@ public class MoviesHandler extends BaseHttpHandler {
         if (contentType == null ||
                 !contentType.startsWith("application/json")) {
 
-            sendError(exchange, 415,
+            sendError(exchange, HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                     "Unsupported Media Type");
             return;
         }
@@ -95,19 +95,19 @@ public class MoviesHandler extends BaseHttpHandler {
             String body = readRequestBody(exchange);
 
             if (body == null || body.isBlank()) {
-                sendError(exchange, 422, "Некорректный JSON");
+                sendError(exchange, HttpStatus.UNPROCESSABLE_ENTITY, "Некорректный JSON");
                 return;
             }
 
             movie = gson.fromJson(body, Movie.class);
 
             if (movie == null) {
-                sendError(exchange, 422, "Некорректный JSON");
+                sendError(exchange, HttpStatus.UNPROCESSABLE_ENTITY, "Некорректный JSON");
                 return;
             }
 
         } catch (JsonSyntaxException | IllegalStateException e) {
-            sendError(exchange, 422, "Некорректный JSON");
+            sendError(exchange, HttpStatus.UNPROCESSABLE_ENTITY, "Некорректный JSON");
             return;
         }
 
@@ -116,7 +116,7 @@ public class MoviesHandler extends BaseHttpHandler {
         if (!details.isEmpty()) {
 
             sendError(exchange,
-                    422,
+                    HttpStatus.UNPROCESSABLE_ENTITY,
                     new ErrorResponse(
                             "Ошибка валидации",
                             details));
@@ -126,7 +126,7 @@ public class MoviesHandler extends BaseHttpHandler {
 
         Movie created = store.add(movie);
 
-        sendJson(exchange, 201, created);
+        sendJson(exchange, HttpStatus.CREATED, created);
     }
 
     private List<String> validate(Movie movie) {
@@ -151,4 +151,5 @@ public class MoviesHandler extends BaseHttpHandler {
 
         return errors;
     }
+
 }

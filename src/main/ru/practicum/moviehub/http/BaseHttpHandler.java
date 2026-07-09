@@ -58,7 +58,7 @@ public abstract class BaseHttpHandler implements HttpHandler {
                 "application/json; charset=UTF-8"
         );
 
-        exchange.sendResponseHeaders(204, -1);
+        exchange.sendResponseHeaders(HttpStatus.NO_CONTENT, -1);
         exchange.close();
     }
 
@@ -72,4 +72,5 @@ public abstract class BaseHttpHandler implements HttpHandler {
                 StandardCharsets.UTF_8
         );
     }
+
 }
